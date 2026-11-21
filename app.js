@@ -28,6 +28,8 @@ if (!NO_PC) document.documentElement.classList.add('cel');
 
 const $ = (s) => document.querySelector(s);
 const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Só o número ("2.872,96"), para colar no valor da maquininha ou do link
+const numBR = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
 
 function lerEstado() {
@@ -153,9 +155,13 @@ function renderTabela() {
       <div class="parc">${l.nx > 1 ? `<small>${l.nx}x </small>` : ''}${brl(l.parcela)}</div>
       <div class="tot">total<b>${brl(l.total)}</b></div>
       <button class="copy" data-i="${i}" title="Copiar" aria-label="Copiar ${l.n}">${ICONE_COPIAR}</button>
-      ${l.digitar !== undefined ? `<div class="maq">${ondeDigitar} <b>${brl(l.digitar)}</b><span>taxa real ${pct(l.real)} · você ganha +${brl(l.ganho)}</span></div>` : ''}
+      ${l.digitar !== undefined ? `<div class="maq">
+        <div><div>${ondeDigitar} <b>${brl(l.digitar)}</b></div><span>taxa real ${pct(l.real)} · você ganha +${brl(l.ganho)}</span></div>
+        <button class="copy copy-maq" data-m="${i}" title="Copiar valor" aria-label="Copiar valor para digitar">${ICONE_COPIAR}</button>
+      </div>` : ''}
     </div>`).join('');
-  el.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', () => copiar(linhas[b.dataset.i].copia)));
+  el.querySelectorAll('.copy[data-i]').forEach((b) => b.addEventListener('click', () => copiar(linhas[b.dataset.i].copia)));
+  el.querySelectorAll('.copy-maq').forEach((b) => b.addEventListener('click', () => copiar(numBR(linhas[b.dataset.m].digitar), 'Valor copiado!')));
   btnTodas.hidden = opcTotal.hidden = false;
   btnTodas.onclick = () => copiar(linhas.filter((l) => l.todas).map((l) => l.copia).join('\n'), 'Todas as parcelas copiadas!');
 }
@@ -204,13 +210,15 @@ function renderTroca() {
       recebe = naPrata() ? cent(c.total * (1 - taxaReal / 100)) : volta;
       info = `Cliente paga: <b>${nParc > 1 ? `${nParc}x de ${brl(c.parcela)} = ` : ''}${brl(c.total)}</b>`;
       info += naPrata()
-        ? `<br>Digite na maquininha <b>${brl(recebe)}</b> (com juros para o cliente).<br>Taxa real ${pct(taxaReal)}: você recebe ${brl(recebe)}, +${brl(cent(recebe - volta))} a mais.`
+        ? `<br>Digite na maquininha <b>${brl(recebe)}</b> <button class="copy copy-inline" id="copiar-maq-troca" title="Copiar valor" aria-label="Copiar valor para digitar">${ICONE_COPIAR}</button> (com juros para o cliente).<br>Taxa real ${pct(taxaReal)}: você recebe ${brl(recebe)}, +${brl(cent(recebe - volta))} a mais.`
         : `<br>Taxa ${pct(taxa)} paga pelo cliente — você recebe ${brl(volta)} limpo.`;
     } else {
       recebe = cent(volta * (1 - taxaReal / 100));
       info = `Passe no cartão: <b>${brl(volta)}</b>${nParc > 1 ? ` (${nParc}x de ${brl(cent(volta / nParc))})` : ''}<br>Taxa ${pct(taxaReal)} por sua conta — você recebe ${brl(recebe)}.`;
     }
     cartao.innerHTML = info; cartao.hidden = false;
+    const btnMaq = $('#copiar-maq-troca');
+    if (btnMaq) btnMaq.onclick = () => copiar(numBR(recebe), 'Valor copiado!');
   } else cartao.hidden = true;
 
   const el = $('#t-result');
