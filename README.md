@@ -19,6 +19,10 @@ Dá para editar na aba **Taxas** (Visa/Master, Elo/Amex e Link); fica salvo no P
 
 ## Abrir
 
-Atalho **Calculadora Gamezera** na Área de Trabalho (roda `pythonw calculadora.pyw`, sem console).
+Atalho **Calculadora Gamezera** na Área de Trabalho e no Menu Iniciar (roda `pythonw calculadora.pyw`, sem console).
+Para fixar na barra de tarefas: abra a calculadora, clique com o botão direito no ícone dela na barra → **Fixar na barra de tarefas**.
+Se trocar de PC/usuário ou reinstalar o Python, recrie os atalhos com
+`powershell -ExecutionPolicy Bypass -File criar_atalho.ps1` (o atalho e o programa usam o mesmo AppUserModelID
+`Gamezera.Calculadora`, senão a janela aparece como "Python" e não fixa).
 A janela usa o WebView2 do Windows via **pywebview**, instalado em `.vendor/`
 (`python -m pip install --target .vendor pywebview`). Erros vão para `erro.log`.

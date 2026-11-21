@@ -153,3 +153,14 @@ html.cel .so-pc { display: none; }
 .seg.modo { margin-bottom: 0; }
 .seg.modo button.on { background: var(--accent2); color: #0f0d17; }
 #aviso-link { margin: 10px 4px 12px; }
+
+/* Botão "X" dentro do campo de valor */
+.limpar {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--line); display: grid; place-items: center;
+}
+.limpar svg { width: 16px; height: 16px; fill: none; stroke: var(--text); stroke-width: 2.6; stroke-linecap: round; }
+.limpar:active { background: var(--accent); }
+.big-input .limpar { width: 38px; height: 38px; }
+.big-input .limpar svg { width: 18px; height: 18px; }
+.field .money { padding-right: 7px; }

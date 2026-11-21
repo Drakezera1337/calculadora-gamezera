@@ -223,6 +223,25 @@ $('#restaurar').addEventListener('click', () => {
   renderEditor(); renderTabela(); renderTroca(); toast('Taxas restauradas');
 });
 
+// ---------- Botão "X" para apagar o valor de uma vez ----------
+document.querySelectorAll('.money input').forEach((inp) => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'limpar'; btn.title = 'Apagar'; btn.setAttribute('aria-label', 'Apagar valor');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  inp.after(btn);
+  const atualizar = () => (btn.hidden = !inp.value);
+  inp.addEventListener('input', atualizar);
+  // pointerdown + preventDefault: não tira o foco do campo (no celular o teclado continua aberto)
+  btn.addEventListener('pointerdown', (e) => e.preventDefault());
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    inp.value = '';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus();
+  });
+  atualizar();
+});
+
 // ---------- Início ----------
 abrirAba(estado.aba || 'parcelas');
 renderTabela(); renderTroca(); renderEditor();
