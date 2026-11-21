@@ -17,6 +17,15 @@ Padrão: InfinitePay, faixa "Até R$ 20 mil/mês", recebimento em 1 dia útil (i
   Na aba Parcelas, escolha **Maquininha** ou **Link de pagamento**.
 Dá para editar na aba **Taxas** (Visa/Master, Elo/Amex e Link); fica salvo no PC (pasta `.dados`).
 
+### Plano Bronze x Prata
+
+Na aba **Taxas → Meu plano** escolha Bronze ou Prata. Os preços para o cliente são **sempre** os da tabela Bronze
+(até R$ 20 mil/mês). No plano Prata (acima de R$ 20 mil/mês), cada parcela mostra **"Digite na maquininha"**:
+o valor a digitar, com juros para o cliente, para as parcelas continuarem iguais às da Bronze.
+Conta: `digitar = total Bronze × (1 − taxa Prata)`, que é exatamente o que você recebe.
+Ex.: R$ 2.800 em 12x → cliente paga 12x de R$ 266,37; na Prata digite R$ 2.872,96 (+R$ 72,96).
+A aba Troca também usa a taxa real do plano.
+
 ## Abrir
 
 Atalho **Calculadora Gamezera** na Área de Trabalho e no Menu Iniciar (roda `pythonw calculadora.pyw`, sem console).
