@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -41,7 +41,7 @@
         <button data-v="visa" class="on">Visa / Master</button>
         <button data-v="elo">Elo / Amex</button>
       </div>
-      <p class="hint aviso-plano" id="aviso-plano" hidden>Plano <b>Prata</b>: as parcelas do cliente seguem a tabela Bronze. Em cada linha aparece o valor para digitar na maquininha (com juros para o cliente) e quanto você ganha a mais.</p>
+      <p class="hint aviso-plano" id="aviso-plano" hidden>Plano <b id="aviso-plano-nome">Prata</b>: as parcelas do cliente seguem a tabela Bronze. Em cada linha aparece o valor para digitar na maquininha (com juros para o cliente) e quanto você ganha a mais.</p>
       <p class="hint" id="aviso-link" hidden>Link de pagamento: mesma taxa para todas as bandeiras e sem débito.</p>
 
       <div class="card list" id="tabela"></div>
@@ -93,16 +93,18 @@
         <div class="seg" id="plano">
           <button data-v="bronze" class="on">Bronze</button>
           <button data-v="prata">Prata</button>
+          <button data-v="ouro">Ouro</button>
         </div>
-        <p class="hint">Os preços para o cliente são sempre os da tabela <b>Bronze</b>. No plano Prata, a calculadora mostra
+        <p class="hint">Os preços para o cliente são sempre os da tabela <b>Bronze</b>. Nos planos Prata e Ouro, a calculadora mostra
           quanto digitar na maquininha para as parcelas ficarem iguais, e a diferença de taxa fica com você.</p>
       </div>
 
-      <p class="hint top">Editar tabelas (recebimento em 1 dia útil). Bronze = até R$ 20 mil/mês, Prata = acima de R$ 20 mil/mês.
+      <p class="hint top">Editar tabelas (recebimento em 1 dia útil). Bronze = até R$ 20 mil/mês, Prata = acima de R$ 20 mil/mês, Ouro = acima de R$ 40 mil/mês.
         Se no seu app estiver diferente, é só editar — fica salvo <span class="so-pc">neste PC</span><span class="so-cel">neste celular</span>.</p>
       <div class="seg" id="plano-edit">
         <button data-v="bronze" class="on">Tabela Bronze</button>
         <button data-v="prata">Tabela Prata</button>
+        <button data-v="ouro">Tabela Ouro</button>
       </div>
       <div class="seg" id="bandeira-taxas">
         <button data-v="visa" class="on">Visa / Master</button>
@@ -115,6 +117,6 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

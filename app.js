@@ -4,6 +4,7 @@
 // Fonte: infinitepay.io/taxas (nov/2026).
 //  - Bronze = faixa "Até R$ 20 mil/mês" (entrada)
 //  - Prata  = faixa "Acima de R$ 20 mil/mês"
+//  - Ouro   = faixa "Acima de R$ 40 mil/mês"
 // O link de pagamento tem a mesma taxa para todas as bandeiras e não aceita débito (índice 0 sem uso).
 const TAXAS_PADRAO = {
   bronze: {
@@ -16,8 +17,14 @@ const TAXAS_PADRAO = {
     elo:  [2.08, 4.65, 6.09, 6.69, 7.28, 7.87, 8.46, 9.05, 9.63, 10.20, 10.76, 11.33, 11.88],
     link: [0, 2.89, 3.68, 3.68, 3.68, 3.68, 3.68, 5.89, 5.89, 5.89, 5.89, 5.89, 5.89],
   },
+  ouro: {
+    visa: [0.79, 2.79, 4.08, 4.65, 5.21, 5.77, 6.32, 6.87, 7.42, 7.96, 8.49, 9.03, 9.56],
+    elo:  [1.98, 4.56, 5.95, 6.50, 7.05, 7.60, 8.15, 8.69, 9.23, 9.76, 10.29, 10.81, 11.33],
+    link: [0, 2.79, 3.53, 3.53, 3.53, 3.53, 3.53, 5.74, 5.74, 5.74, 5.74, 5.74, 5.74],
+  },
 };
-// Os preços para o cliente são SEMPRE calculados pela tabela Bronze. Se o plano real for Prata,
+const PLANOS = { bronze: 'Bronze', prata: 'Prata', ouro: 'Ouro' };
+// Os preços para o cliente são SEMPRE calculados pela tabela Bronze. Se o plano real for Prata ou Ouro,
 // a calculadora mostra quanto digitar na maquininha (com juros para o cliente) para as parcelas
 // continuarem iguais às da Bronze — a diferença de taxa fica com a loja.
 const CHAVE = 'gamezera-calc-v1';
@@ -45,7 +52,7 @@ const estado = Object.assign({ taxas: structuredClone(TAXAS_PADRAO), plano: 'bro
   const ok = (a) => Array.isArray(a) && a.length === 13;
   // Formato antigo: { visa, elo, link } = só a tabela Bronze
   if (ok(t.visa)) estado.taxas = { bronze: { visa: t.visa, elo: t.elo, link: t.link } };
-  for (const plano of ['bronze', 'prata']) {
+  for (const plano of Object.keys(PLANOS)) {
     estado.taxas[plano] ||= {};
     for (const meio of ['visa', 'elo', 'link']) {
       if (!ok(estado.taxas[plano][meio])) estado.taxas[plano][meio] = [...TAXAS_PADRAO[plano][meio]];
@@ -54,7 +61,10 @@ const estado = Object.assign({ taxas: structuredClone(TAXAS_PADRAO), plano: 'bro
 })();
 const taxasCliente = (meio) => estado.taxas.bronze[meio];       // preço que o cliente vê
 const taxasReais = (meio) => estado.taxas[estado.plano][meio];  // o que a InfinitePay cobra de mim
-const naPrata = () => estado.plano !== 'bronze';
+if (!PLANOS[estado.plano]) estado.plano = 'bronze';
+if (!PLANOS[estado.editPlano]) estado.editPlano = 'bronze';
+const naPrata = () => estado.plano !== 'bronze';      // plano acima da Bronze (Prata ou Ouro)
+const nomePlano = () => PLANOS[estado.plano];
 
 // "1.234,56", "1234.56", "1234,5" -> número
 function num(txt) {
@@ -126,6 +136,7 @@ function renderTabela() {
   const real = taxasReais(meio);
   $('#bandeira').hidden = link;
   $('#aviso-plano').hidden = !naPrata();
+  $('#aviso-plano-nome').textContent = nomePlano();
   $('#aviso-link').hidden = !link;
   const el = $('#tabela');
   const btnTodas = $('#copiar-todas');
@@ -140,7 +151,7 @@ function renderTabela() {
     linhas.push({ n: n + 'x', sub: pct(tx[n]), i: n, nx: n, parcela: c.parcela, total: c.total, todas: true,
       copia: n === 1 ? `1x de ${brl(c.total)}` : `${n}x de ${brl(c.parcela)}${estado.mostrarTotal ? ` (total ${brl(c.total)})` : ''}` });
   }
-  // Plano Prata: valor a digitar (com juros para o cliente) = o que eu recebo com a taxa real,
+  // Plano Prata/Ouro: valor a digitar (com juros para o cliente) = o que eu recebo com a taxa real,
   // cobrando do cliente o mesmo total da tabela Bronze.
   if (naPrata()) linhas.forEach((l) => {
     if (l.pix) return;
@@ -240,7 +251,7 @@ function renderTroca() {
     <table>
       <tr><td>Volta recebida</td><td class="mais">+ ${brl(volta)}</td></tr>
       ${taxaPerdida > 0 ? `<tr><td>Taxa do cartão</td><td class="menos">− ${brl(taxaPerdida)}</td></tr>` : ''}
-      ${taxaPerdida < 0 ? `<tr><td>Sobra da taxa (plano Prata)</td><td class="mais">+ ${brl(-taxaPerdida)}</td></tr>` : ''}
+      ${taxaPerdida < 0 ? `<tr><td>Sobra da taxa (plano ${nomePlano()})</td><td class="mais">+ ${brl(-taxaPerdida)}</td></tr>` : ''}
       <tr><td>Venda do item que entrou</td><td class="mais">+ ${brl(revenda)}</td></tr>
       <tr><td>Custo do meu item</td><td class="menos">− ${brl(custo)}</td></tr>
       ${extra > 0 ? `<tr><td>Gastos extras</td><td class="menos">− ${brl(extra)}</td></tr>` : ''}
@@ -271,7 +282,7 @@ seg($('#bandeira-taxas'), 'editando', renderEditor);
 seg($('#plano-edit'), 'editPlano', renderEditor);
 seg($('#plano'), 'plano', () => { renderTabela(); renderTroca(); });
 $('#restaurar').addEventListener('click', () => {
-  if (!confirm('Voltar as tabelas Bronze e Prata para o padrão InfinitePay?')) return;
+  if (!confirm('Voltar as tabelas Bronze, Prata e Ouro para o padrão InfinitePay?')) return;
   estado.taxas = structuredClone(TAXAS_PADRAO); salvar();
   renderEditor(); renderTabela(); renderTroca(); toast('Taxas restauradas');
 });

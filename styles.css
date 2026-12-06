@@ -165,7 +165,7 @@ html.cel .so-pc { display: none; }
 .big-input .limpar svg { width: 18px; height: 18px; }
 .field .money { padding-right: 7px; }
 
-/* Plano Prata: valor para digitar na maquininha em cada parcela */
+/* Plano Prata/Ouro: valor para digitar na maquininha em cada parcela */
 .row .maq {
   grid-column: 1 / -1; background: var(--card2); border-radius: 10px; padding: 8px 6px 8px 10px; margin-top: 2px;
   font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
