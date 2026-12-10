@@ -287,12 +287,55 @@ $('#restaurar').addEventListener('click', () => {
   renderEditor(); renderTabela(); renderTroca(); toast('Taxas restauradas');
 });
 
+// ---------- Entrega: custo de combustível da viagem ----------
+const camposEntrega = ['e-preco', 'e-kml', 'e-km', 'e-volta'];
+(estado.entrega && camposEntrega.forEach((id) => {
+  const el = $('#' + id), val = estado.entrega[id];
+  if (val === undefined) return;
+  if (el.type === 'checkbox') el.checked = val; else el.value = val;
+}));
+
+function renderEntrega() {
+  estado.entrega = {};
+  camposEntrega.forEach((id) => { const el = $('#' + id); estado.entrega[id] = el.type === 'checkbox' ? el.checked : el.value; });
+  salvar();
+
+  const preco = num($('#e-preco').value);
+  const kml = num($('#e-kml').value);
+  const kmViagem = num($('#e-km').value);
+  const km = $('#e-volta').checked ? kmViagem * 2 : kmViagem;
+  const el = $('#e-result');
+  if (!(preco > 0 && kml > 0 && km > 0)) {
+    el.innerHTML = '<div class="empty">Preencha o preço da gasolina, o consumo do veículo e os km da viagem.</div>';
+    return;
+  }
+  const litros = km / kml;
+  const taxa = subirCent(litros * preco); // arredonda para cima no centavo
+  const fmt = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  el.innerHTML = `
+    <div class="lucro">Taxa de entrega (combustível)</div>
+    <div class="valor-linha">
+      <div class="valor pos">${brl(taxa)}</div>
+      <button class="copy" id="e-copiar" title="Copiar" aria-label="Copiar taxa de entrega">${ICONE_COPIAR}</button>
+    </div>
+    <div class="sub">${fmt(km, km % 1 ? 1 : 0)} km${$('#e-volta').checked ? ' (ida e volta)' : ''} ÷ ${fmt(kml, kml % 1 ? 1 : 0)} km/l × ${brl(preco)}/l</div>
+    <table>
+      <tr><td>Combustível gasto</td><td>${fmt(litros, 2)} litros</td></tr>
+      <tr><td>Custo por km</td><td>${brl(preco / kml)}</td></tr>
+      <tr class="total"><td>Total</td><td class="mais">${brl(taxa)}</td></tr>
+    </table>`;
+  $('#e-copiar').onclick = () => copiar(`Taxa de entrega: ${brl(taxa)}`);
+}
+camposEntrega.forEach((id) => $('#' + id).addEventListener(id === 'e-volta' ? 'change' : 'input', renderEntrega));
+
 // ---------- Botão "X" para apagar o valor de uma vez ----------
 document.querySelectorAll('.money input').forEach((inp) => {
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'limpar'; btn.title = 'Apagar'; btn.setAttribute('aria-label', 'Apagar valor');
   btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  inp.after(btn);
+  // Se o campo tem unidade depois (km, km/l), o X fica depois da unidade
+  const unid = inp.nextElementSibling?.classList.contains('unid') ? inp.nextElementSibling : null;
+  (unid || inp).after(btn);
   const atualizar = () => (btn.hidden = !inp.value);
   inp.addEventListener('input', atualizar);
   // pointerdown + preventDefault: não tira o foco do campo (no celular o teclado continua aberto)
@@ -308,7 +351,7 @@ document.querySelectorAll('.money input').forEach((inp) => {
 
 // ---------- Início ----------
 abrirAba(estado.aba || 'parcelas');
-renderTabela(); renderTroca(); renderEditor();
+renderTabela(); renderTroca(); renderEntrega(); renderEditor();
 
 if (NO_PC) $('#avista').focus();
 else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

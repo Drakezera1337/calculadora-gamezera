@@ -26,6 +26,11 @@ Conta: `digitar = total Bronze × (1 − taxa do seu plano)`, que é exatamente 
 Ex.: R$ 2.800 em 12x → cliente paga 12x de R$ 266,37; na Prata digite R$ 2.872,96 (+R$ 72,96); no Ouro, R$ 2.890,86 (+R$ 90,86).
 A aba Troca também usa a taxa real do plano.
 
+## Entrega
+
+Aba **Entrega**: preço da gasolina, consumo do veículo (km/l) e km total da viagem (com opção de somar a volta).
+Taxa = `km ÷ km/l × preço do litro`, arredondada para cima no centavo. Os valores ficam salvos no aparelho.
+
 ## Abrir
 
 Atalho **Calculadora Gamezera** na Área de Trabalho e no Menu Iniciar (roda `pythonw calculadora.pyw`, sem console).

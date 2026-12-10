@@ -181,3 +181,7 @@ html.cel .so-pc { display: none; }
 #plano { margin: 0 0 4px; }
 #plano button.on { background: var(--yellow); color: #0f0d17; }
 #plano-edit { margin-bottom: 0; }
+
+/* Aba Entrega */
+.money b.unid { font-size: 14px; white-space: nowrap; }
+.valor-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="topbar">
@@ -20,6 +20,7 @@
     <nav class="tabs" role="tablist">
       <button data-tab="parcelas" class="on">Parcelas</button>
       <button data-tab="troca">Troca</button>
+      <button data-tab="entrega">Entrega</button>
       <button data-tab="taxas">Taxas</button>
     </nav>
   </header>
@@ -86,6 +87,26 @@
       <button class="ghost" id="t-limpar">Limpar troca</button>
     </section>
 
+    <!-- ENTREGA -->
+    <section id="tab-entrega" class="tab" hidden>
+      <div class="card form">
+        <h2>Combustível</h2>
+        <label class="field"><span>Preço da gasolina (litro)</span>
+          <div class="money"><b>R$</b><input id="e-preco" inputmode="decimal" placeholder="0,00"></div></label>
+        <label class="field"><span>Consumo do veículo</span>
+          <div class="money"><input id="e-kml" inputmode="decimal" placeholder="0"><b class="unid">km/l</b></div></label>
+      </div>
+
+      <div class="card form">
+        <h2>Viagem</h2>
+        <label class="field"><span>Km total da viagem</span>
+          <div class="money"><input id="e-km" inputmode="decimal" placeholder="0"><b class="unid">km</b></div></label>
+        <label class="check"><input type="checkbox" id="e-volta"> Somar a volta (dobra os km)</label>
+      </div>
+
+      <div class="card result" id="e-result"></div>
+    </section>
+
     <!-- TAXAS -->
     <section id="tab-taxas" class="tab" hidden>
       <div class="card form">
@@ -117,6 +138,6 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
